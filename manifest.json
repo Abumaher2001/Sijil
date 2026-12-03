@@ -1,0 +1,16 @@
+{
+  "name": "سجل العناصر",
+  "short_name": "سجل العناصر",
+  "description": "قاعدة بيانات العناصر، تعمل بدون إنترنت والبيانات مشفّرة على الجهاز",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1f4f86",
+  "theme_color": "#1f4f86",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

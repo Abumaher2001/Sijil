@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f4f86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سجل العناصر">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>سجل العناصر</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c131c);--card:light-dark(#fff,#131d29);--ink:light-dark(#111923,#e7edf4);--mute:light-dark(#5a6775,#93a2b2);--line:light-dark(#dde3ea,#243243);--blue:light-dark(#1f4f86,#5b9ae0);--band:#1f4f86;--tint:light-dark(#e6eef8,#172b45);--red:light-dark(#c8102e,#ff6b7f);--redbg:light-dark(#fdeaed,#3a1219);--ok:light-dark(#17714a,#5fd39a);--okbg:light-dark(#e5f4ec,#12301f);--amb:light-dark(#8a5a00,#f0bf5a);--ambbg:light-dark(#fbf1dc,#33270e);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"SF Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.screen{min-height:100vh;min-height:100dvh;background:var(--band);color:#fff;display:grid;place-items:center;padding:calc(24px + var(--st)) 20px calc(24px + var(--sb))}
+.box{width:min(440px,100%)}
+.box h1{font-size:30px;line-height:1.15;margin:0 0 6px}
+.box p{margin:6px 0;opacity:.9}
+.box .in{width:100%;margin:6px 0;background:#fff;color:#111;border:0}
+.box .btn{width:100%;margin-top:10px}
+.box .btn.w{background:#fff;color:var(--band);border:0}
+.box .btn.g{background:transparent;color:#fff;border:1px solid rgb(255 255 255/.5)}
+.box .card{background:rgb(255 255 255/.1);border-radius:14px;padding:14px;margin:14px 0;font-size:15px}
+.box .card b{font-size:17px}
+.box label{display:block;font-size:14px;margin-top:10px;opacity:.9}
+.err{color:#ffd0d6;min-height:1.5em;font-weight:600}
+.logo{width:72px;height:72px;border-radius:18px;margin-bottom:12px;display:block}
+header{background:var(--band);color:#fff;padding:calc(14px + var(--st)) max(4vw,16px) 0}
+header .hr{display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:22px;line-height:1.2;flex:1}
+header p{margin:2px 0 8px;opacity:.85;font-size:13px}
+.lockbtn{border:1px solid rgb(255 255 255/.4);background:none;color:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-size:14px;cursor:pointer}
+nav{display:flex;gap:2px;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--band);padding:0 max(4vw,12px);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:0;background:none;color:#fff;opacity:.72;padding:12px;min-height:46px;border-bottom:3px solid transparent;cursor:pointer;font-weight:600}
+nav button[aria-current=true]{opacity:1;border-color:#fff}
+main{max-width:1000px;margin:0 auto;padding:14px max(4vw,14px) calc(60px + var(--sb))}
+.sheetbar{display:flex;gap:10px;align-items:center;margin-bottom:12px;font-weight:600}.sheetbar select{flex:1;font-weight:600;border:2px solid var(--blue)}
+.chk,.box .chk{display:flex;margin-top:0;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid rgb(127 127 127/.25);cursor:pointer;font-size:15px}.chk input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--blue)}.chk small{opacity:.8}
+.demo{background:var(--ambbg);color:var(--amb);padding:8px 14px;border-radius:10px;font-size:14px;font-weight:600;margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.demo button{margin-inline-start:auto}
+.searchbox{display:flex;gap:8px;flex-wrap:wrap}
+.searchbox input{flex:1 1 240px;min-height:52px;padding:0 16px;font-size:18px;border:2px solid var(--blue);border-radius:12px;background:var(--card)}
+select,.in{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;max-width:100%}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px;color:var(--mute);font-size:14px}
+.bar b{color:var(--ink);font-size:18px}
+.grow{flex:1}
+.btn{min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-weight:600}
+.btn.p{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.d{background:var(--redbg);color:var(--red);border-color:transparent}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--tint);color:var(--blue);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
+.chip button{border:0;background:none;cursor:pointer;font-size:18px;color:inherit;padding:0 4px}
+.list{display:grid;gap:8px}
+.row{display:flex;gap:12px;align-items:center;text-align:start;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px;cursor:pointer}
+.av{flex:none;width:46px;height:46px;border-radius:50%;background:var(--tint);color:var(--blue);display:grid;place-items:center;font-weight:700}
+.row .t{flex:1}.row .n{font-weight:700;font-size:17px}.row .s{color:var(--mute);font-size:14px}
+.tag{flex:none;font-size:13px;padding:3px 10px;border-radius:99px;font-weight:600;white-space:nowrap}
+.st-ok{background:var(--okbg);color:var(--ok)}.st-am{background:var(--ambbg);color:var(--amb)}.st-red{background:var(--redbg);color:var(--red)}.st-n{background:var(--tint);color:var(--blue)}
+.tags{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.more{display:block;margin:12px auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.kpi b{display:block;font-size:clamp(26px,6vw,34px);line-height:1.1;color:var(--blue)}
+.kpi span{color:var(--mute);font-size:14px}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.panel h3{margin:0 0 10px;font-size:18px}
+.panel+.panel{margin-top:14px}
+.hb{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:8px;align-items:center;width:100%;border:0;background:none;padding:6px 0;cursor:pointer;text-align:start;font-size:14px;min-height:36px}
+.hb i{display:block;height:14px;border-radius:4px;background:var(--blue)}
+.hb.r i{background:var(--red)}
+.hb em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.45);display:flex;justify-content:center;align-items:flex-end}
+.sh{background:var(--bg);width:min(760px,100%);max-height:94vh;max-height:94dvh;overflow-y:auto;border-radius:18px 18px 0 0;padding:0 0 calc(30px + var(--sb));overscroll-behavior:contain}
+.shh{position:sticky;top:0;background:var(--band);color:#fff;padding:16px;display:flex;gap:12px;align-items:center;z-index:1}
+.shh .av{background:#fff;color:var(--band)}
+.shh h2{margin:0;font-size:20px;line-height:1.2}.shh p{margin:2px 0 0;opacity:.85;font-size:14px}
+.x{margin-inline-start:auto;border:0;background:rgb(255 255 255/.15);color:#fff;width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer;flex:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px}
+.pad{padding:12px 16px}
+details{border-top:1px solid var(--line);padding:0 16px}
+summary{padding:14px 0;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;gap:8px;min-height:44px}
+summary small{font-weight:500;color:var(--mute)}
+dl{margin:0 0 12px;display:grid;grid-template-columns:minmax(0,13em) 1fr}
+dt,dd{margin:0;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+dt{color:var(--mute)}dt small{display:inline-block;min-width:2.2em;opacity:.7}
+dd{font-weight:500;overflow-wrap:anywhere}
+.miss{color:var(--red);font-weight:600}
+.colgrid{columns:2 300px;column-gap:24px}
+.colgrid section{break-inside:avoid;margin-bottom:16px}
+.colgrid h3{margin:0 0 6px;font-size:16px;color:var(--blue)}
+.colgrid ol{margin:0;padding-inline-start:2.6em;font-size:15px}
+.note{font-size:14px;color:var(--mute)}
+.form label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.form .in,.form select{width:100%}
+.selrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+#toast{position:fixed;bottom:calc(20px + var(--sb));inset-inline:0;margin:auto;width:fit-content;max-width:90vw;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:40;font-size:15px}
+textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,monospace}
+@media(max-width:600px){dl{grid-template-columns:1fr}dt{border:0;padding-bottom:0}.row .s{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.sh{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
+</style>
+</head>
+<body>
+
+<!-- شاشة البداية: أول مرة -->
+<section class="screen" id="welcome" hidden>
+  <div class="box">
+    <img class="logo" src="icon.png" alt="">
+    <h1>سجل العناصر</h1>
+    <p>افتح ملف الإكسل، واختر كلمة سر. البيانات بتنحفظ على هالجهاز بس، ومشفّرة.</p>
+    <div id="pick">
+      <label for="file1">ملف الإكسل (xlsx أو csv)</label>
+      <input type="file" id="file1" class="in" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+      <p class="err" id="ferr"></p>
+      <button class="btn g" id="demoBtn">جرّب ببيانات وهمية أول</button>
+    </div>
+    <div id="setup" hidden>
+      <div class="card" id="sum"></div>
+      <label for="pw1">كلمة السر (٦ أحرف أو أرقام على الأقل)</label>
+      <input type="password" id="pw1" class="in" autocomplete="new-password">
+      <label for="pw2">أعد كتابة كلمة السر</label>
+      <input type="password" id="pw2" class="in" autocomplete="new-password">
+      <p class="err" id="serr"></p>
+      <button class="btn w" id="saveBtn">تشفير وحفظ</button>
+      <button class="btn g" id="backBtn">اختيار ملف تاني</button>
+      <p class="note" style="color:#fff;opacity:.8">كلمة السر ما بتنحفظ بأي مكان. إذا نسيتها، بتحذف البيانات وبتستورد الملف من جديد.</p>
+    </div>
+  </div>
+</section>
+
+<!-- شاشة القفل -->
+<section class="screen" id="lock" hidden>
+  <form class="box" id="lockf" style="text-align:center" autocomplete="off">
+    <img class="logo" src="icon.png" alt="" style="margin-inline:auto">
+    <h1>سجل العناصر</h1>
+    <p>أدخل كلمة السر</p>
+    <input type="password" id="pin" class="in" autocomplete="current-password" style="text-align:center;font-size:22px">
+    <p class="err" id="lerr"></p>
+    <button class="btn w" type="submit" id="unlockBtn">فتح</button>
+    <button class="btn g" type="button" id="forgot">نسيت كلمة السر</button>
+  </form>
+</section>
+
+<!-- التطبيق -->
+<div id="app" hidden>
+<header>
+  <div class="hr"><h1>سجل العناصر</h1><button class="lockbtn" id="lockNow">قفل</button></div>
+  <p id="src"></p>
+</header>
+<nav id="tabs">
+  <button data-v="search" aria-current="true">البحث</button>
+  <button data-v="stats">الإحصائيات</button>
+  <button data-v="miss">النواقص</button>
+  <button data-v="cols">الأعمدة</button>
+  <button data-v="set">الإعدادات</button>
+</nav>
+<main>
+<div class="sheetbar" id="sheetBar" hidden><label for="sheetPick">الورقة</label><select id="sheetPick"></select></div>
+<div class="demo" id="demoBar" hidden>وضع التجربة: بيانات وهمية وما بتنحفظ <button class="btn" id="exitDemo">استيراد الملف الحقيقي</button></div>
+
+<section class="view" id="v-search">
+  <div class="searchbox">
+    <input id="q" type="search" placeholder="ابحث بالاسم أو الرقم أو أي معلومة..." autocomplete="off" enterkeyhint="search">
+    <select id="fld" aria-label="البحث ضمن"></select>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div class="bar"><span><b id="cnt">0</b> نتيجة</span><span id="misschip"></span><span class="grow"></span><button class="btn" id="exportBtn">تصدير النتائج</button><button class="btn" id="reset">مسح الفلاتر</button></div>
+  <div class="list" id="list"></div>
+  <button class="btn more" id="more" hidden>عرض المزيد</button>
+</section>
+
+<section class="view" id="v-stats" hidden>
+  <div class="kpis" id="kpis"></div>
+  <p class="note">اضغط على أي شريط لتعرض أصحابه بالبحث.</p>
+  <div class="cols2" id="charts"></div>
+</section>
+
+<section class="view" id="v-miss" hidden>
+  <div class="bar"><select id="mfilt" aria-label="تصفية"></select><span class="grow"></span><button class="btn p" id="copymiss">نسخ قائمة النواقص</button></div>
+  <div class="kpis" id="mkpis"></div>
+  <div class="cols2">
+    <div class="panel"><h3 id="mtitle1">الأعمدة الأكثر نقصاً</h3><div id="mcols"></div></div>
+    <div class="panel"><h3>العناصر الأكثر نقصاً</h3><div id="mpeople" class="list"></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-cols" hidden>
+  <p class="note" id="colnote"></p>
+  <div class="colgrid" id="colgrid"></div>
+</section>
+
+<section class="view" id="v-set" hidden>
+  <div class="panel form" id="dispPanel">
+    <h3>طريقة العرض</h3>
+    <p class="note">التطبيق بيختار هالأعمدة لحاله من أسماء الأعمدة. إذا اختار شي غلط، عدّله من هون.</p>
+    <div id="dispForm"></div>
+    <button class="btn p" id="saveDisp" style="margin-top:14px">حفظ</button>
+  </div>
+  <div class="panel form" id="secPanel">
+    <h3>الحماية</h3>
+    <label for="lockMin">القفل التلقائي</label>
+    <select id="lockMin"><option value="1">بعد دقيقة بدون استخدام</option><option value="5">بعد ٥ دقائق</option><option value="15">بعد ١٥ دقيقة</option><option value="0">بس لما أكبس «قفل»</option></select>
+    <label for="op">تغيير كلمة السر: الحالية</label><input type="password" id="op" class="in" autocomplete="current-password">
+    <label for="np1">الجديدة</label><input type="password" id="np1" class="in" autocomplete="new-password">
+    <label for="np2">أعد كتابة الجديدة</label><input type="password" id="np2" class="in" autocomplete="new-password">
+    <p class="miss" id="pwmsg"></p>
+    <button class="btn p" id="chpw">تغيير كلمة السر</button>
+  </div>
+  <div class="panel form" id="dataPanel">
+    <h3>البيانات</h3>
+    <p class="note" id="dataInfo"></p>
+    <label for="file2">تحديث البيانات من ملف إكسل جديد (بتضل نفس كلمة السر)</label>
+    <input type="file" id="file2" class="in" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+    <p class="note" id="updmsg"></p>
+    <button class="btn d" id="wipe" style="margin-top:10px">حذف كل البيانات من هالجهاز</button>
+  </div>
+</section>
+</main>
+</div>
+
+<div class="ov" id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" id="sh"></div></div>
+<div id="toast" hidden></div>
+
+<script>
+var COLNAMES=`الرقم التسلسلي
+الرقم العسكري
+الاسم
+اسم الأب
+اسم الأم
+الكنية
+الجنس
+تاريخ الولادة
+مكان الولادة
+الرقم الوطني
+محافظة القيد
+رقم القيد
+فئة الدم
+الحالة الاجتماعية
+الجنسية
+الفئة
+الرتبة
+تاريخ الرتبة
+الاختصاص
+الاختصاص الفرعي
+الوحدة
+القسم
+المنصب
+تاريخ التعيين بالمنصب
+نوع الخدمة
+تاريخ الالتحاق بالخدمة
+تاريخ الالتحاق بالقاعدة
+الجهة السابقة
+الدورة الأساسية
+رقم الدورة
+سنة التخرج من الدورة
+تاريخ الترفيع القادم
+تاريخ انتهاء الخدمة
+الوضع الحالي
+مكان العمل الفعلي
+التحصيل العلمي
+الاختصاص الدراسي
+الجامعة أو المعهد
+سنة الحصول على الشهادة
+اللغة الأجنبية
+مستوى اللغة
+الدورات التخصصية
+عدد الدورات
+شهادة القيادة
+فئة شهادة القيادة
+مهارات الحاسوب
+الدرجة الفنية
+رقم الموبايل
+رقم موبايل بديل
+الهاتف الأرضي
+البريد الإلكتروني
+محافظة السكن
+المدينة أو المنطقة
+الحي
+العنوان التفصيلي
+شخص للطوارئ
+صلة القرابة
+هاتف الطوارئ
+اسم الزوج أو الزوجة
+عدد الأولاد
+عدد الذكور
+عدد الإناث
+عدد أفراد الأسرة
+حالة السكن
+وسيلة النقل
+المسافة إلى القاعدة (كم)
+التصنيف الصحي
+تاريخ آخر فحص طبي
+الأمراض المزمنة
+الحساسية
+نتيجة اختبار اللياقة
+الطول (سم)
+الوزن (كغ)
+ملاحظات طبية
+نظام الدوام
+مجموعة المناوبة
+رصيد الإجازة السنوية
+الإجازات المستهلكة
+تاريخ آخر إجازة
+عدد المهمات
+آخر مهمة
+تاريخ آخر مهمة
+رقم البطاقة العسكرية
+تاريخ انتهاء البطاقة
+رقم جواز السفر
+التقييم السنوي
+سنة التقييم
+عدد كتب الشكر
+عدد العقوبات
+درجة التصريح
+رقم الملف الورقي
+رقم الخزانة والدرج
+مدخل البيانات
+تاريخ آخر تحديث
+ملاحظات`.split('\n');
+var GROUPS=[['الهوية الشخصية',15],['الخدمة العسكرية',20],['المؤهلات',12],['التواصل والسكن',11],['الأسرة',8],['الصحة واللياقة',8],['الدوام والإجازات',8],['الوثائق والتقييم',13]];
+function makeDemo(N){
+  var seed=20261127;
+  function rnd(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+  function pick(a){return a[Math.floor(rnd()*a.length)]}
+  function int(a,b){return a+Math.floor(rnd()*(b-a+1))}
+  function wp(o){var k,s=0;for(k in o)s+=o[k];var x=rnd()*s;for(k in o){x-=o[k];if(x<=0)return k}return k}
+  function p2(n){return String(n).padStart(2,'0')}
+  function d(a,b){return int(a,b)+'-'+p2(int(1,12))+'-'+p2(int(1,28))}
+  function ph(){return '09'+int(3,9)+String(int(0,9999999)).padStart(7,'0')}
+  var M=['محمد','أحمد','علي','حسن','خالد','عمر','يوسف','سامر','باسل','رامي','فادي','مازن','وسيم','طارق','هيثم','ماهر','نزار','أيمن','جورج','إياد','كنان','غيث','مهند','عماد','زياد','أنس','حيدر','مجد','شادي','بلال'];
+  var F=['ريم','لينا','هبة','سلمى','رنا','ديما','نور','مها','سوسن','رهف','لمى','غادة'];
+  var MO=['فاطمة','مريم','خديجة','سعاد','نجاح','هدى','وفاء','سميرة','ليلى','منى','زينب','أمل'];
+  var LN=['الحسن','الخطيب','العلي','الأحمد','حداد','الشامي','النجار','المصري','الحلبي','العمر','درويش','السيد','قاسم','عيسى','يونس','سليمان','الحمصي','زيدان','الصالح','إبراهيم','عثمان','منصور','حمدان','الدروبي'];
+  var GOV=['دمشق','ريف دمشق','حمص','حماة','حلب','اللاذقية','طرطوس','درعا','السويداء','إدلب','دير الزور','الحسكة','الرقة','القنيطرة'];
+  var RANK={'ضابط':['ملازم','ملازم أول','نقيب','رائد','مقدم','عقيد','عميد'],'صف ضابط':['رقيب','رقيب أول','مساعد','مساعد أول'],'فرد':['جندي','جندي أول','عريف'],'مدني':['موظف مدني']};
+  var POS={'ضابط':['آمر','معاون آمر','رئيس قسم','رئيس شعبة','ضابط عمليات','طيار'],'صف ضابط':['رئيس ورشة','فني','مراقب','كاتب','أمين مستودع'],'فرد':['فني مساعد','سائق','حارس','عنصر خدمة'],'مدني':['محاسب','كاتب','مهندس','ممرض','عامل']};
+  var UNITS=['قيادة القاعدة','السرب الأول','السرب الثاني','الصيانة الفنية','الاتصالات','الإمداد والتموين','الخدمات الطبية','الحراسة والأمن','المراقبة الجوية','النقل'];
+  var SPEC=['طيار','فني محركات','فني إلكترونيات طيران','مراقب جوي','فني رادار','اتصالات','إداري','سائق','تمريض','حراسة','محاسبة','فني كهرباء'];
+  var SUB=['صيانة دورية','أنظمة ملاحة','هيدروليك','أرشيف','شبكات','تموين','إسعاف','مستودعات','لا يوجد'];
+  var SEC=['الشعبة الأولى','الشعبة الثانية','المكتب الإداري','الورشة','غرفة العمليات'];
+  var CRS={'ضابط':'دورة الضباط','صف ضابط':'دورة صف الضباط','فرد':'دورة الأفراد','مدني':'دورة تأهيل مدني'};
+  var HI={};['فئة الدم','رقم القيد','الهاتف الأرضي','الحي','تاريخ آخر فحص طبي','رقم البطاقة العسكرية','تاريخ انتهاء البطاقة','الطول (سم)','الوزن (كغ)','هاتف الطوارئ','الاسم الأم','اسم الأم'].forEach(function(n){HI[n]=1});
+  var out=[];
+  for(var i=0;i<N;i++){
+    var cat=wp({'ضابط':14,'صف ضابط':40,'فرد':31,'مدني':15});
+    var sex=cat==='مدني'&&rnd()<.4?'أنثى':'ذكر';
+    var by=cat==='فرد'?int(1998,2006):int(1968,1999);
+    var mar=by<1996&&rnd()<.8, kids=mar?int(0,5):0, boys=int(0,kids);
+    var gov=pick(GOV), home=rnd()<.6?pick(['دمشق','ريف دمشق']):gov, ln=pick(LN);
+    var join=Math.max(by+18,int(1988,2024));
+    var r=[i+1,'ع-'+int(100000,999999),sex==='ذكر'?pick(M):pick(F),pick(M),pick(MO),ln,sex,d(by,by),pick(GOV),p2(int(1,14))+String(int(0,999999999)).padStart(9,'0'),gov,int(1,9999),pick(['A+','A-','B+','B-','AB+','O+','O-']),mar?(sex==='ذكر'?'متزوج':'متزوجة'):(sex==='ذكر'?'عازب':'عزباء'),'سورية',
+      cat,pick(RANK[cat]),d(2016,2025),pick(SPEC),pick(SUB),pick(UNITS),pick(SEC),pick(POS[cat]),d(2018,2025),cat==='مدني'?'متعاقد':cat==='فرد'?pick(['إلزامي','احتياط','متطوع']):'متطوع',d(join,join),d(Math.max(join,2005),2025),pick(['قاعدة جوية أخرى','قيادة القوى الجوية','مدرسة الاختصاص','لا يوجد']),CRS[cat],int(1,60),join+1,d(2026,2029),d(2027,2045),wp({'على رأس عمله':75,'إجازة':10,'مهمة':7,'دورة':5,'مستشفى':3}),pick(['المبنى الإداري','الحظائر','برج المراقبة','المدرج','المستودعات','العيادة','البوابة الرئيسية']),
+      cat==='ضابط'?pick(['إجازة جامعية','ماجستير','دبلوم معهد']):pick(['ثانوية','معهد متوسط','إعدادية','إجازة جامعية']),pick(['هندسة طيران','هندسة ميكانيك','إلكترونيات','حقوق','اقتصاد','علمي','أدبي']),pick(['جامعة دمشق','جامعة تشرين','جامعة حمص','جامعة حلب','المعهد التقاني','لا يوجد']),int(by+18,by+26),pick(['الإنكليزية','الروسية','الفرنسية','لا يوجد']),pick(['مبتدئ','متوسط','جيد','ممتاز']),pick(['سلامة الطيران','صيانة محركات','إسعاف أولي','حاسوب','قيادة وإدارة','رادار','لا يوجد']),int(0,8),rnd()<.6?'نعم':'لا',pick(['عمومي','خاصة','دراجة','لا يوجد']),pick(['ضعيف','متوسط','جيد','ممتاز']),pick(['أولى','ثانية','ثالثة','لا يوجد']),
+      ph(),rnd()<.4?ph():'لا يوجد','011'+int(2000000,6999999),rnd()<.5?'user'+(i+1)+'@example.sy':'لا يوجد',home,home==='دمشق'?pick(['المزة','كفرسوسة','دمر','ركن الدين','الشعلان']):home==='ريف دمشق'?pick(['قدسيا','جرمانا','صحنايا','المعضمية','داريا']):'مركز المحافظة',pick(['الشيخ سعد','الفيلات','البساتين','السكن العسكري','الحي الغربي','الحي الشرقي']),'شارع '+int(1,40)+'، بناء '+int(1,120)+'، طابق '+int(0,8),pick(M)+' '+ln,mar&&sex==='ذكر'?'زوجة':pick(['أخ','أب','ابن عم','خال']),ph(),
+      mar?(sex==='ذكر'?pick(F):pick(M))+' '+pick(LN):'لا يوجد',kids,boys,kids-boys,mar?2+kids:int(3,8),pick(['ملك','أجار','سكن عسكري','مع الأهل']),pick(['باص المبيت','سيارة خاصة','نقل عام','دراجة نارية']),int(2,60),
+      wp({'لائق':85,'لائق مع ملاحظات':10,'لائق لأعمال محددة':5}),d(2024,2026),rnd()<.85?'لا يوجد':pick(['ضغط','سكري','ربو']),rnd()<.9?'لا يوجد':pick(['البنسلين','الغبار']),pick(['ممتاز','جيد جداً','جيد','مقبول']),int(160,192),int(58,105),rnd()<.85?'لا يوجد':'مراجعة دورية',
+      pick(['دوام يومي','مناوبات 24/48','دوام جزئي']),pick(['المجموعة أ','المجموعة ب','المجموعة ج','لا يوجد']),int(10,30),int(0,25),d(2025,2026),int(0,12),pick(['حراسة','نقل معدات','تدريب خارجي','مرافقة','صيانة ميدانية','لا يوجد']),d(2024,2026),
+      'ب-'+int(100000,999999),d(2026,2031),rnd()<.3?'N'+int(1000000,9999999):'لا يوجد',pick(['ممتاز','جيد جداً','جيد','مقبول']),int(2023,2025),int(0,6),rnd()<.85?0:int(1,2),pick(['عادي','محدود','سري']),'م-'+p2(i+1).padStart(4,'0'),'خزانة '+int(1,12)+' / درج '+int(1,6),pick(['قسم الذاتية','مكتب شؤون العناصر']),d(2025,2026),rnd()<.85?'لا يوجد':pick(['بحاجة لتحديث الصورة','طلب نقل قيد الدراسة','مرشح لدورة'])];
+    for(var c=3;c<r.length;c++){if(c===16||c===20)continue;if(rnd()<(HI[COLNAMES[c]]?.04:.004))r[c]=''}
+    out.push(r.map(String));
+  }
+  return out;
+}
+</script>
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/\s+/g,' ').trim();
+const isMiss=v=>{const s=String(v??'').trim();return s===''||s==='-'||s==='—'};
+const num=n=>Number(n).toLocaleString('ar-SY');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2400)};
+const screen=id=>{['welcome','lock','app'].forEach(s=>$('#'+s).hidden=s!==id);scrollTo(0,0)};
+
+/* ================= التخزين المشفّر ================= */
+const TE=new TextEncoder(), TD=new TextDecoder();
+const ITER=310000;
+const DB={
+  open(){return new Promise((ok,no)=>{const r=indexedDB.open('sijil',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
+  async tx(mode,fn){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction('v',mode),q=fn(t.objectStore('v'));t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)})},
+  get(k){return this.tx('readonly',s=>s.get(k))},
+  put(k,v){return this.tx('readwrite',s=>s.put(v,k))},
+  del(k){return this.tx('readwrite',s=>s.delete(k))}
+};
+async function deriveKey(pw,salt,iter){
+  const base=await crypto.subtle.importKey('raw',TE.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+const K={key:null,salt:null};
+async function setPassword(pw){K.salt=crypto.getRandomValues(new Uint8Array(16));K.key=await deriveKey(pw,K.salt,ITER)}
+async function seal(obj){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},K.key,TE.encode(JSON.stringify(obj)));
+  await DB.put('vault',{v:1,iter:ITER,salt:K.salt,iv,ct,savedAt:Date.now()});
+}
+async function unseal(pw){
+  const rec=await DB.get('vault');
+  const key=await deriveKey(pw,rec.salt,rec.iter||ITER);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:rec.iv},key,rec.ct); // كلمة سر غلط = خطأ هون
+  K.key=key;K.salt=rec.salt;
+  return JSON.parse(TD.decode(pt));
+}
+
+/* ================= قراءة الإكسل بدون أي مكتبة خارجية ================= */
+async function inflate(u8){const s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(s).arrayBuffer())}
+function unzip(buf){
+  const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;
+  for(let i=u.length-22;i>=Math.max(0,u.length-65600);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('notzip');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};
+  for(let k=0;k<n&&dv.getUint32(p,true)===0x02014b50;k++){
+    const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+    files[TD.decode(u.subarray(p+46,p+46+nl)).replace(/^\//,'')]={m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),off:dv.getUint32(p+42,true)};
+    p+=46+nl+xl+cl;
+  }
+  return async name=>{
+    const f=files[name];if(!f)return null;
+    const s=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true),data=u.subarray(s,s+f.cs);
+    return TD.decode(f.m===0?data:await inflate(data));
+  };
+}
+const XP=s=>new DOMParser().parseFromString(s,'application/xml');
+const TG=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+const colIdx=ref=>{let n=0;for(const ch of ref){const c=ch.charCodeAt(0);if(c<65||c>90)break;n=n*26+c-64}return n-1};
+const serial=n=>{if(!isFinite(n)||n<1||n>2958465)return String(n);const d=new Date(Math.round((n-25569)*864e5));return d.toISOString().slice(0,10)};
+async function readXlsx(buf){
+  const get=unzip(buf);
+  const wbx=await get('xl/workbook.xml');if(!wbx)throw new Error('notxlsx');
+  const wb=XP(wbx),rels=XP(await get('xl/_rels/workbook.xml.rels')||'<r/>'),rmap={};
+  TG(rels,'Relationship').forEach(r=>rmap[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const RNS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const sheets=TG(wb,'sheet').map(s=>{let t=(rmap[s.getAttributeNS(RNS,'id')||s.getAttribute('r:id')]||'').replace(/^\//,'');if(!t.startsWith('xl/'))t='xl/'+t;return{name:s.getAttribute('name')||'',path:t,hidden:(s.getAttribute('state')||'visible')!=='visible'}});
+  const ssx=await get('xl/sharedStrings.xml');
+  const ss=ssx?TG(XP(ssx),'si').map(si=>TG(si,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('')):[];
+  let dateXf=[];const stx=await get('xl/styles.xml');
+  if(stx){
+    const st=XP(stx),custom={};TG(st,'numFmt').forEach(n=>custom[n.getAttribute('numFmtId')]=n.getAttribute('formatCode')||'');
+    const cx=TG(st,'cellXfs')[0];
+    if(cx)dateXf=[...cx.children].map(x=>{const id=+x.getAttribute('numFmtId');if((id>=14&&id<=22)||(id>=27&&id<=36)||(id>=45&&id<=47)||(id>=50&&id<=58))return true;const f=custom[id];return !!f&&/[dmy]/i.test(f.replace(/"[^"]*"|\[[^\]]*\]|\\./g,''))});
+  }
+  async function sheet(i){
+    const x=XP(await get(sheets[i].path)||'<w/>'),rows=[];
+    TG(x,'row').forEach(r=>{
+      const ri=(+r.getAttribute('r')||rows.length+1)-1,arr=rows[ri]=rows[ri]||[];let ci=-1;
+      TG(r,'c').forEach(c=>{
+        const ref=c.getAttribute('r');ci=ref?colIdx(ref):ci+1;
+        const t=c.getAttribute('t'),s=+(c.getAttribute('s')||0),ve=TG(c,'v')[0];let v=ve?ve.textContent:'';
+        if(t==='s')v=ss[+v]??'';
+        else if(t==='inlineStr')v=TG(c,'t').map(e=>e.textContent).join('');
+        else if(t==='b')v=v==='1'?'نعم':'لا';
+        else if(t==='e')v='';
+        else if(t==='d')v=v.slice(0,10);
+        else if(v!==''&&(!t||t==='n')){if(dateXf[s])v=serial(+v);else if(/\.\d{6,}/.test(v))v=String(+(+v).toPrecision(12))}
+        arr[ci]=String(v).trim();
+      });
+    });
+    return Array.from(rows,r=>r||[]);
+  }
+  return {sheets,sheet};
+}
+function parseCSV(text){
+  text=text.replace(/^﻿/,'');
+  const first=text.split('\n',1)[0],d=[',',';','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===d){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}
+  return rows;
+}
+function buildTable(aoa){
+  aoa=aoa.map(r=>Array.from(r||[],v=>v==null?'':String(v).trim()));
+  let h=0,best=-1;for(let i=0;i<Math.min(15,aoa.length);i++){const c=aoa[i].filter(Boolean).length;if(c>best){best=c;h=i}}
+  let width=0;aoa.forEach(r=>{if(r.length>width)width=r.length});
+  let hdr=Array.from({length:width},(_,i)=>(aoa[h]?.[i]||'').replace(/\s+/g,' ').trim());
+  let rows=aoa.slice(h+1).map(r=>Array.from({length:width},(_,i)=>r[i]||'')).filter(r=>r.some(Boolean));
+  const keep=hdr.map((x,i)=>!!x||rows.some(r=>r[i]));
+  hdr=hdr.filter((x,i)=>keep[i]);rows=rows.map(r=>r.filter((x,i)=>keep[i]));
+  const seen={};hdr=hdr.map((x,i)=>{x=x||`عمود ${i+1}`;if(seen[x]){seen[x]++;x+=` (${seen[x]})`}else seen[x]=1;return x});
+  return {cols:hdr,rows,headerRow:h+1};
+}
+async function readFile(file){
+  const buf=await file.arrayBuffer(),name=file.name.toLowerCase();
+  if(name.endsWith('.csv')){let t=new TextDecoder('utf-8').decode(buf);if(t.includes('�'))t=new TextDecoder('windows-1256').decode(buf);return{sheets:[{name:'CSV'}],sheet:async()=>parseCSV(t)}}
+  if(name.endsWith('.xls'))throw new Error('xls');
+  if(typeof DecompressionStream==='undefined')throw new Error('old');
+  return readXlsx(buf);
+}
+const readErr=e=>({xls:'هاد ملف إكسل قديم (xls). افتحه بإكسل واحفظه كـ xlsx («حفظ باسم» ثم «مصنف Excel»).',old:'نظام الموبايل قديم. حدّث iOS لنسخة 16.4 أو أحدث.',notzip:'الملف مو ملف xlsx سليم.',notxlsx:'الملف مو ملف xlsx سليم.',empty:'ما لقيت صفوف بيانات بالورقة.'})[e.message]||'ما قدرت إقرأ الملف. تأكد إنه xlsx أو csv.';
+
+/* ================= فهم الأعمدة ================= */
+const GROUP_KNOWN={};{let k=0;GROUPS.forEach(([g,n])=>{for(let i=0;i<n;i++)GROUP_KNOWN[norm(COLNAMES[k++])]=g})}
+function detectCfg(cols,rows){
+  const N=cols.map(norm),find=re=>N.findIndex(n=>re.test(n));
+  const full=find(/الاسم (الثلاثي|الكامل|الرباعي)|الاسم والنسبه|الاسم واللقب/);
+  const name=find(/^(الاسم|الاسم الاول)$/),father=find(/^(اسم الاب|الاب)$/),last=find(/^(الكنيه|النسبه|اللقب)$/);
+  const no=find(/الرقم العسكري|رقم عسكري|الرقم الذاتي/),rank=find(/^الرتبه$/),unit=find(/^(الوحده|القطعه)/),status=find(/^(الوضع|الحاله الحاليه|الوضع الحالي)/),cat=find(/^الفئه$/),phone=find(/موبايل|جوال|محمول|هاتف/);
+  let title=full>=0?[full]:[name,father,last].filter(i=>i>=0);
+  if(!title.length)title=[cols.length>1&&/تسلسل|^م$|^الرقم$/.test(N[0])?1:0];
+  let filters=[cat,rank,unit,status].filter(i=>i>=0);
+  if(!filters.length){
+    filters=cols.map((c,i)=>{const s=new Set(),f=rows.filter(r=>!isMiss(r[i])).length;rows.forEach(r=>s.add(r[i]));return[i,s.size,f]}).filter(([i,d,f])=>d>=2&&d<=25&&f>rows.length*.5&&!title.includes(i)).slice(0,4).map(x=>x[0]);
+  }
+  return{title,sub:[rank,unit,no].filter(i=>i>=0),filters:filters.slice(0,5),status,phone,lockMin:5};
+}
+function groupsFor(cols){
+  const m=cols.map(c=>GROUP_KNOWN[norm(c)]),hit=m.filter(Boolean).length;
+  if(hit>=cols.length*.5){
+    const out=new Map();cols.forEach((c,i)=>{const g=m[i]||'معلومات أخرى';if(!out.has(g))out.set(g,[]);out.get(g).push(i)});
+    return[...GROUPS.map(g=>g[0]),'معلومات أخرى'].filter(g=>out.has(g)).map(g=>[g,out.get(g)]);
+  }
+  const res=[];for(let i=0;i<cols.length;i+=12)res.push([`الحقول ${num(i+1)} – ${num(Math.min(i+12,cols.length))}`,Array.from({length:Math.min(12,cols.length-i)},(_,j)=>i+j)]);
+  return res;
+}
+
+/* ================= حالة التطبيق ================= */
+// D = ما ينحفظ مشفّراً: {sheets:[{name,cols,rows,cfg}], file, at, lockMin, skip}
+// SH = نسخة جاهزة للعرض من كل ورقة (مع فهرس البحث وعدد النواقص)
+// CUR = الورقة المختارة، أو -1 = كل الأوراق
+let D=null,DEMO=false,SH=[],CUR=-1,S=null,res=[],shown=0,missCol=-1,missList=[];
+const cell=(r,i)=>i>=0?(r[i]||''):'';
+const fullName=(s,r)=>s.cfg.title.map(i=>cell(r,i)).filter(Boolean).join(' ')||'(بدون اسم)';
+const subLine=(s,r)=>s.cfg.sub.map(i=>cell(r,i)).filter(Boolean).join(' · ');
+const initials=(s,r)=>{const p=fullName(s,r).replace(/^\(.*\)$/,'').split(' ').filter(Boolean);return(p[0]?.[0]||'؟')+((p[p.length-1]||'').replace(/^ال/,'')[0]||'')};
+const stCls=s=>!s?'st-n':/راس|رأس|موجود|دوام|عمله/.test(s)?'st-ok':/مستشفى|موقوف|فار|متوفى|مفقود|سجن/.test(s)?'st-red':'st-am';
+const lockMin=()=>+(D?.lockMin??5);
+const ref=el=>el.split(':').map(Number);
+
+function prepSheet(x){
+  const s={name:x.name,cols:x.cols,rows:x.rows,cfg:Object.assign(detectCfg(x.cols,x.rows),x.cfg||{})};
+  delete s.cfg.lockMin;s.grp=groupsFor(s.cols);
+  s.srch=s.rows.map(r=>norm(r.join(' ')));
+  s.missn=s.rows.map(r=>r.reduce((a,v)=>a+(isMiss(v)?1:0),0));
+  return s;
+}
+function normalizeD(d){ // يحوّل البيانات المحفوظة بالنسخة القديمة (ورقة وحدة)
+  if(!d.sheets)d={sheets:[{name:d.sheet||'الورقة',cols:d.cols,rows:d.rows,cfg:d.cfg}],file:d.file,at:d.at,lockMin:d.cfg?.lockMin??5,skip:[]};
+  if(d.lockMin==null)d.lockMin=5;if(!d.skip)d.skip=[];
+  return d;
+}
+function openData(d,demo){
+  D=normalizeD(d);DEMO=!!demo;SH=D.sheets.map(prepSheet);
+  const total=SH.reduce((a,s)=>a+s.rows.length,0);
+  $('#demoBar').hidden=!DEMO;$('#lockNow').hidden=DEMO;$('#secPanel').hidden=DEMO;$('#dataPanel').hidden=DEMO;
+  $('#src').textContent=(DEMO?'وضع التجربة · ':'')+`${num(total)} سجل · ${SH.length>1?num(SH.length)+' أوراق':'ورقة وحدة'}${D.at&&!DEMO?' · آخر تحديث '+new Date(D.at).toLocaleDateString('ar-SY'):''}`;
+  $('#dataInfo').textContent=`الملف: ${D.file||'—'}. الأوراق: ${SH.map(s=>s.name).join('، ')}. البيانات محفوظة مشفّرة على هالجهاز بس.`;
+  $('#lockMin').value=String(D.lockMin);
+  $('#sheetBar').hidden=SH.length<2;
+  $('#sheetPick').innerHTML=(SH.length>1?`<option value="-1">كل الأوراق (${num(total)} سجل)</option>`:'')+SH.map((s,k)=>`<option value="${k}">${esc(s.name)} (${num(s.rows.length)})</option>`).join('');
+  setSheet(SH.length>1?-1:0);
+  screen('app');show('search');touch();
+}
+function setSheet(k){
+  CUR=k;S=k>=0?SH[k]:null;$('#sheetPick').value=String(k);
+  missCol=-1;$('#q').value='';
+  $('#fld').hidden=$('#filters').hidden=!S;
+  $('#fld').innerHTML='<option value="-1">كل الحقول</option>'+(S?S.cols.map((c,i)=>`<option value="${i}">${num(i+1)}. ${esc(c)}</option>`).join(''):'');
+  $('#q').placeholder=S?(SH.length>1?`ابحث بورقة «${S.name}»...`:'ابحث بالاسم أو الرقم أو أي معلومة...'):'ابحث بكل الأوراق...';
+  buildFilters();search();stats();missing();colsView();dispForm();
+}
+function buildFilters(){
+  $('#mfilt').hidden=!S;
+  if(!S){$('#filters').innerHTML='';$('#mfilt').innerHTML='';return}
+  $('#filters').innerHTML=S.cfg.filters.filter(i=>i>=0&&i<S.cols.length).map(i=>{
+    const cnt={};S.rows.forEach(r=>{const v=r[i];if(!isMiss(v))cnt[v]=(cnt[v]||0)+1});
+    return `<select data-f="${i}" aria-label="${esc(S.cols[i])}"><option value="">${esc(S.cols[i])}: الكل</option>${Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(v=>`<option value="${esc(v)}">${esc(v)} (${num(cnt[v])})</option>`).join('')}</select>`}).join('');
+  const f=S.cfg.filters[0];
+  $('#mfilt').innerHTML='<option value="">كل العناصر</option>'+(f>=0&&S.cols[f]?[...new Set(S.rows.map(r=>r[f]).filter(v=>!isMiss(v)))].map(v=>`<option value="${esc(v)}">${esc(S.cols[f])}: ${esc(v)}</option>`).join(''):'');
+}
+function search(){
+  const toks=norm($('#q').value).split(' ').filter(Boolean),hit=h=>toks.every(t=>h.includes(t));
+  res=[];
+  if(!S){SH.forEach((s,k)=>{for(let i=0;i<s.rows.length;i++)if(!toks.length||hit(s.srch[i]))res.push([k,i])})}
+  else{
+    const fld=+$('#fld').value,fs=$$('[data-f]').filter(x=>x.value).map(x=>[+x.dataset.f,x.value]);
+    for(let i=0;i<S.rows.length;i++){
+      const r=S.rows[i];
+      if(fs.some(([x,v])=>r[x]!==v))continue;
+      if(missCol>=0&&!isMiss(r[missCol]))continue;
+      if(toks.length&&!hit(fld<0?S.srch[i]:norm(r[fld])))continue;
+      res.push([CUR,i]);
+    }
+  }
+  $('#cnt').textContent=num(res.length);
+  let by='';
+  if(!S&&SH.length>1&&toks.length){const c={};res.forEach(([k])=>c[k]=(c[k]||0)+1);by=Object.keys(c).map(k=>`<button class="chip" data-sheet="${k}">${esc(SH[k].name)}: ${num(c[k])}</button>`).join(' ')}
+  $('#misschip').innerHTML=(S&&missCol>=0?`<span class="chip">ناقصين «${esc(S.cols[missCol])}» <button data-unmiss aria-label="إزالة">×</button></span>`:'')+by;
+  shown=0;$('#list').innerHTML='';more();
+}
+function more(){
+  const part=res.slice(shown,shown+40);shown+=part.length;
+  $('#list').insertAdjacentHTML('beforeend',part.map(([k,i])=>rowHtml(k,i)).join('')||(shown?'':'<p class="note">ما في نتائج. جرّب كلمة أقصر، أو اختار «كل الأوراق»، أو امسح الفلاتر.</p>'));
+  $('#more').hidden=shown>=res.length;
+}
+function rowHtml(k,i){
+  const s=SH[k],r=s.rows[i],st=cell(r,s.cfg.status),n=s.missn[i];
+  return `<button class="row" data-p="${k}:${i}"><span class="av">${esc(initials(s,r))}</span><span class="t"><span class="n">${esc(fullName(s,r))}</span><br><span class="s">${esc(subLine(s,r))}</span></span><span class="tags">${!S&&SH.length>1?`<span class="tag st-n">${esc(s.name)}</span>`:''}${st?`<span class="tag ${stCls(norm(st))}">${esc(st)}</span>`:''}${n?`<span class="tag st-red">ناقص ${num(n)}</span>`:''}</span></button>`;
+}
+function openSheet(html){$('#sh').innerHTML=html;$('#sheet').hidden=false;$('#sh').scrollTop=0}
+const closeSheet=()=>{$('#sheet').hidden=true;$('#sh').innerHTML=''};
+function person(k,i){
+  const s=SH[k],r=s.rows[i],ph=cell(r,s.cfg.phone);
+  openSheet(`<div class="shh"><span class="av">${esc(initials(s,r))}</span><div><h2>${esc(fullName(s,r))}</h2><p>${esc([SH.length>1?s.name:'',subLine(s,r)].filter(Boolean).join(' · '))}</p></div><button class="x" data-close aria-label="إغلاق">×</button></div>
+  <div class="acts"><button class="btn p" data-cp="${k}:${i}">نسخ كل المعلومات</button>${ph?`<button class="btn" data-copy="${esc(ph)}">نسخ ${esc(ph)}</button>`:''}${s.missn[i]?`<span class="tag st-red" style="align-self:center">ناقص ${num(s.missn[i])} حقل</span>`:'<span class="tag st-ok" style="align-self:center">البيانات مكتملة</span>'}</div>
+  ${s.grp.map(([g,idx],gi)=>{const m=idx.filter(ci=>isMiss(r[ci])).length;return `<details${gi<2||m?' open':''}><summary>${esc(g)} <small>${num(idx.length)} حقل${m?` · <span class="miss">${num(m)} ناقص</span>`:''}</small></summary><dl>${idx.map(ci=>`<dt><small>${num(ci+1)}</small>${esc(s.cols[ci])}</dt><dd>${isMiss(r[ci])?'<span class="miss">غير مدخل</span>':esc(r[ci])}</dd>`).join('')}</dl></details>`}).join('')}`);
+}
+const personText=(k,i)=>{const s=SH[k],r=s.rows[i];return fullName(s,r)+(SH.length>1?` (${s.name})`:'')+'\n'+s.cols.map((c,ci)=>`${ci+1}. ${c}: ${isMiss(r[ci])?'غير مدخل':r[ci]}`).join('\n')};
+const hbar=(attrs,label,n,max,red)=>`<button class="hb${red?' r':''}" ${attrs}><span>${esc(label)}</span><i style="width:${(n/max*100).toFixed(1)}%"></i><em>${num(n)}</em></button>`;
+function bars(col){
+  const cnt={};S.rows.forEach(r=>{const v=r[col];if(!isMiss(v))cnt[v]=(cnt[v]||0)+1});
+  const e=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,12),max=e[0]?.[1]||1;
+  return `<div class="panel"><h3>حسب ${esc(S.cols[col])}</h3>${e.map(([v,n])=>hbar(`data-go="${col}" data-val="${esc(v)}"`,v,n,max)).join('')}</div>`;
+}
+const kpi=k=>k.map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+function stats(){
+  const list=S?[S]:SH,tot=list.reduce((a,s)=>a+s.rows.length,0),cells=list.reduce((a,s)=>a+s.rows.length*s.cols.length,0),miss=list.reduce((a,s)=>a+s.missn.reduce((x,y)=>x+y,0),0);
+  const pct=(cells?Math.round((1-miss/cells)*100):0)+'%';
+  if(!S){
+    $('#kpis').innerHTML=kpi([[num(tot),'مجموع السجلات'],[num(SH.length),'عدد الأوراق'],[pct,'نسبة اكتمال البيانات']]);
+    const max=Math.max(...SH.map(s=>s.rows.length),1);
+    $('#charts').innerHTML=`<div class="panel"><h3>عدد السجلات بكل ورقة</h3>${SH.map((s,k)=>hbar(`data-sheet="${k}"`,s.name,s.rows.length,max)).join('')}</div>`;
+    return;
+  }
+  const k=[[num(tot),'العدد الكلي'],[pct,'نسبة اكتمال البيانات'],[num(S.rows.filter((r,i)=>!S.missn[i]).length),'بياناتهم مكتملة'],[num(S.cols.length),'عدد الأعمدة']];
+  if(S.cfg.status>=0)k.splice(1,0,[num(S.rows.filter(r=>stCls(norm(r[S.cfg.status]))==='st-ok').length),'على رأس عملهم']);
+  $('#kpis').innerHTML=kpi(k);
+  $('#charts').innerHTML=S.cfg.filters.filter(i=>i>=0&&i<S.cols.length).map(bars).join('')||'<p class="note">اختار أعمدة للفلاتر من الإعدادات لتطلع الإحصائيات.</p>';
+}
+function missing(){
+  if(!S){
+    const per=SH.map((s,k)=>[k,s.missn.filter(Boolean).length]),max=Math.max(...per.map(x=>x[1]),1);
+    missList=[];SH.forEach((s,k)=>s.missn.forEach((n,i)=>{if(n)missList.push([k,i])}));
+    missList.sort((a,b)=>SH[b[0]].missn[b[1]]-SH[a[0]].missn[a[1]]);
+    $('#mkpis').innerHTML=kpi([[num(missList.length),'سجل ناقصه معلومات بكل الأوراق'],[num(SH.reduce((a,s)=>a+s.missn.reduce((x,y)=>x+y,0),0)),'خانة فاضية']]);
+    $('#mtitle1').textContent='السجلات الناقصة بكل ورقة';
+    $('#mcols').innerHTML=per.map(([k,n])=>hbar(`data-sheet="${k}"`,SH[k].name,n,max,true)).join('');
+    $('#mpeople').innerHTML=missList.slice(0,30).map(([k,i])=>rowHtml(k,i)).join('');
+    return;
+  }
+  $('#mtitle1').textContent='الأعمدة الأكثر نقصاً';
+  const f=S.cfg.filters[0],fv=$('#mfilt').value,idx=S.rows.map((r,i)=>i).filter(i=>!fv||S.rows[i][f]===fv);
+  const per=S.cols.map((c,ci)=>[ci,idx.filter(i=>isMiss(S.rows[i][ci])).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+  const max=per[0]?.[1]||1;missList=idx.filter(i=>S.missn[i]).sort((a,b)=>S.missn[b]-S.missn[a]).map(i=>[CUR,i]);
+  $('#mkpis').innerHTML=kpi([[num(missList.length),`عنصر ناقصه معلومات من ${num(idx.length)}`],[num(per.reduce((a,x)=>a+x[1],0)),'خانة فاضية'],[num(per.length),'عمود فيه نقص']]);
+  $('#mcols').innerHTML=per.slice(0,30).map(([ci,n])=>hbar(`data-mc="${ci}"`,`${num(ci+1)}. ${S.cols[ci]}`,n,max,true)).join('')||'<p class="note">كل البيانات مكتملة.</p>';
+  $('#mpeople').innerHTML=missList.slice(0,30).map(([k,i])=>rowHtml(k,i)).join('');
+}
+function colsView(){
+  const list=S?[[CUR,S]]:SH.map((s,k)=>[k,s]);
+  $('#colnote').textContent=S?`${num(S.cols.length)} عمود مقسّمة على ${num(S.grp.length)} أقسام. الرقم جنب كل عمود هو ترتيبه بالورقة.`:`أعمدة كل ورقة. اختار ورقة من فوق لتشوف أعمدتها مقسّمة لأقسام.`;
+  $('#colgrid').innerHTML=list.map(([k,s])=>S?s.grp.map(([g,idx])=>`<section><h3>${esc(g)} (${num(idx.length)})</h3><ol>${idx.map(ci=>`<li value="${ci+1}">${esc(s.cols[ci])}</li>`).join('')}</ol></section>`).join(''):`<section><h3>${esc(s.name)} (${num(s.cols.length)} عمود)</h3><ol>${s.cols.map(c=>`<li>${esc(c)}</li>`).join('')}</ol></section>`).join('');
+}
+const DISP=[['title',3,'الاسم المعروض (بالترتيب)'],['sub',3,'السطر التاني تحت الاسم'],['filters',5,'الفلاتر والإحصائيات'],['status',1,'عمود الوضع (للألوان)'],['phone',1,'عمود الموبايل']];
+function dispForm(){
+  $('#saveDisp').hidden=!S;
+  if(!S){$('#dispForm').innerHTML='<p class="note"><b>اختار ورقة من فوق لتعدّل طريقة عرضها.</b> كل ورقة إلها إعداداتها.</p>';return}
+  const opts=sel=>'<option value="-1">— بلا —</option>'+S.cols.map((c,i)=>`<option value="${i}"${i===sel?' selected':''}>${num(i+1)}. ${esc(c)}</option>`).join('');
+  $('#dispForm').innerHTML=(SH.length>1?`<p class="note">ورقة «${esc(S.name)}»</p>`:'')+DISP.map(([k,n,l])=>{const cur=[].concat(S.cfg[k]);return `<label>${l}</label><div class="selrow">${Array.from({length:n},(_,j)=>`<select data-dk="${k}" aria-label="${l} ${j+1}">${opts(cur[j]??-1)}</select>`).join('')}</div>`}).join('');
+}
+async function persist(){if(DEMO)return;SH.forEach((s,k)=>{D.sheets[k].cfg=s.cfg});await seal(D)}
+function show(v){$$('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);scrollTo(0,0)}
+
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){openSheet(`<div class="shh"><h2>انسخ النص</h2><button class="x" data-close aria-label="إغلاق">×</button></div><div class="pad"><textarea readonly>${esc(text)}</textarea></div>`)}}
+async function exportCSV(refs,name){
+  const q=v=>/[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  const ks=[...new Set(refs.map(x=>x[0]))];let lines;
+  if(ks.length<=1){const s=SH[ks[0]??Math.max(CUR,0)];lines=[s.cols,...refs.map(([k,i])=>s.rows[i])]}
+  else{ // أوراق مختلفة: عمود للورقة + كل الأعمدة بدون تكرار
+    const cols=[];ks.forEach(k=>SH[k].cols.forEach(c=>{if(!cols.includes(c))cols.push(c)}));
+    lines=[['الورقة',...cols],...refs.map(([k,i])=>{const s=SH[k],r=s.rows[i];return[s.name,...cols.map(c=>{const j=s.cols.indexOf(c);return j<0?'':r[j]})]})];
+  }
+  const csv='﻿'+lines.map(r=>r.map(v=>q(String(v??''))).join(',')).join('\r\n');
+  const file=new File([csv],name,{type:'text/csv'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+
+/* ================= القفل ================= */
+let lastAct=Date.now(),hiddenAt=0,fails=0,waitUntil=0;
+const touch=()=>{lastAct=Date.now()};
+function lockApp(){
+  if(DEMO||!D)return;
+  D=null;SH=[];S=null;res=[];missList=[];
+  ['#list','#kpis','#charts','#mcols','#mpeople','#mkpis','#colgrid','#filters','#fld','#dispForm','#mfilt','#sheetPick','#misschip'].forEach(s=>$(s).innerHTML='');
+  closeSheet();K.key=null;$('#pin').value='';$('#lerr').textContent='';screen('lock');
+}
+const idleCheck=()=>{const m=lockMin();if(D&&!DEMO&&m>0&&Date.now()-lastAct>m*60000)lockApp()};
+setInterval(idleCheck,15000);
+['pointerdown','keydown','scroll','input'].forEach(ev=>addEventListener(ev,touch,{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else{const m=lockMin();if(D&&!DEMO&&m>0&&Date.now()-hiddenAt>Math.min(m,1)*60000)lockApp();else idleCheck()}});
+
+/* ================= الاستيراد ================= */
+// بيقرأ كل الأوراق الظاهرة اللي فيها بيانات، والمستخدم بيختار شو بدو منها
+let pending=null,upd=null;
+async function pickFile(file,errEl,skip){
+  errEl.textContent='عم يقرأ الملف...';
+  try{
+    const wb=await readFile(file),tabs=[];
+    for(let i=0;i<wb.sheets.length;i++){
+      const sh=wb.sheets[i];if(sh.hidden)continue;
+      const t=buildTable(await wb.sheet(i));if(!t.rows.length)continue;
+      const name=sh.name==='CSV'?file.name.replace(/\.[^.]+$/,''):(sh.name||`ورقة ${i+1}`);
+      tabs.push({name,cols:t.cols,rows:t.rows,headerRow:t.headerRow,use:!(skip||[]).includes(name)});
+    }
+    if(!tabs.length)throw new Error('empty');
+    if(!tabs.some(t=>t.use))tabs.forEach(t=>t.use=true);
+    errEl.textContent='';return{tabs,file:file.name};
+  }catch(e){errEl.textContent=readErr(e);return null}
+}
+const tabChecks=(p,who)=>p.tabs.map((t,j)=>`<label class="chk"><input type="checkbox" data-use="${who}:${j}"${t.use?' checked':''}><span><b>${esc(t.name)}</b><br><small>${num(t.rows.length)} سجل · ${num(t.cols.length)} عمود · العناوين بالصف ${num(t.headerRow)}</small></span></label>`).join('');
+function showSummary(){
+  const p=pending;
+  $('#sum').innerHTML=`<b>${esc(p.file)}</b><br>${p.tabs.length>1?`الملف فيه ${num(p.tabs.length)} أوراق فيها بيانات. رح ناخدهم كلهم، وإذا في ورقة ما بدك ياها شيل الإشارة عنها:`:`${num(p.tabs[0].rows.length)} سجل · ${num(p.tabs[0].cols.length)} عمود`}${p.tabs.length>1?tabChecks(p,'new'):''}`;
+}
+function updView(){
+  openSheet(`<div class="shh"><div><h2>تحديث البيانات</h2><p>${esc(upd.file)}</p></div><button class="x" data-close aria-label="إغلاق">×</button></div><div class="pad form">
+  <p class="note">${upd.tabs.length>1?'اختار الأوراق اللي بدك ياها:':''}</p>${tabChecks(upd,'upd')}
+  <p class="miss" id="updErr"></p><button class="btn p" data-updok style="width:100%;margin-top:8px">اعتماد التحديث</button></div>`);
+}
+const sameCols=(a,b)=>a.join('\u0001')===b.join('\u0001');
+async function applyUpd(){
+  const p=upd,use=p.tabs.filter(t=>t.use);
+  if(!use.length){$('#updErr').textContent='اختار ورقة وحدة على الأقل.';return}
+  upd=null;closeSheet();
+  const d={file:p.file,at:Date.now(),lockMin:D.lockMin,skip:p.tabs.filter(t=>!t.use).map(t=>t.name),
+    sheets:use.map(t=>{const old=SH.find(s=>s.name===t.name&&sameCols(s.cols,t.cols));return{name:t.name,cols:t.cols,rows:t.rows,cfg:old?old.cfg:detectCfg(t.cols,t.rows)}})};
+  await seal(d);$('#updmsg').textContent='';openData(d,false);toast(`تم التحديث: ${num(use.reduce((a,t)=>a+t.rows.length,0))} سجل`);
+}
+$('#file1').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;pending=await pickFile(f,$('#ferr'));e.target.value='';if(pending){showSummary();$('#pick').hidden=true;$('#setup').hidden=false}});
+document.addEventListener('change',e=>{
+  const u=e.target.dataset?.use;if(!u)return;
+  const[who,j]=u.split(':'),p=who==='new'?pending:upd;if(p)p.tabs[+j].use=e.target.checked;
+});
+$('#backBtn').addEventListener('click',()=>{pending=null;$('#setup').hidden=true;$('#pick').hidden=false});
+$('#saveBtn').addEventListener('click',async()=>{
+  const a=$('#pw1').value,b=$('#pw2').value,err=$('#serr'),use=pending.tabs.filter(t=>t.use);
+  if(!use.length){err.textContent='اختار ورقة وحدة على الأقل.';return}
+  if(a.length<6){err.textContent='كلمة السر لازم تكون ٦ أحرف أو أرقام على الأقل.';return}
+  if(a!==b){err.textContent='كلمتين السر مو متطابقين.';return}
+  err.textContent='عم يشفّر ويحفظ...';$('#saveBtn').disabled=true;
+  try{
+    await setPassword(a);
+    const d={file:pending.file,at:Date.now(),lockMin:5,skip:pending.tabs.filter(t=>!t.use).map(t=>t.name),sheets:use.map(t=>({name:t.name,cols:t.cols,rows:t.rows,cfg:detectCfg(t.cols,t.rows)}))};
+    await seal(d);
+    try{await navigator.storage?.persist?.()}catch(e){}
+    $('#pw1').value=$('#pw2').value='';pending=null;err.textContent='';openData(d,false);toast('تم الحفظ مشفّراً على هالجهاز');
+  }catch(e){err.textContent='ما قدرت إحفظ. تأكد إنك فاتح التطبيق من الأيقونة وفي مساحة كافية.'}
+  $('#saveBtn').disabled=false;
+});
+$('#demoBtn').addEventListener('click',()=>{
+  const rows=makeDemo(900),names={'ضابط':'الضباط','صف ضابط':'صف الضباط','فرد':'الأفراد','مدني':'المدنيون'};
+  openData({file:'بيانات وهمية',sheets:Object.keys(names).map(c=>({name:names[c],cols:COLNAMES,rows:rows.filter(r=>r[15]===c)}))},true);
+});
+$('#exitDemo').addEventListener('click',async()=>{D=null;DEMO=false;const has=await DB.get('vault').catch(()=>null);if(has){screen('lock')}else{$('#setup').hidden=true;$('#pick').hidden=false;screen('welcome')}});
+$('#lockf').addEventListener('submit',async e=>{
+  e.preventDefault();const err=$('#lerr');
+  if(Date.now()<waitUntil){err.textContent=`انتظر ${Math.ceil((waitUntil-Date.now())/1000)} ثانية وجرّب.`;return}
+  err.textContent='عم يفتح...';$('#unlockBtn').disabled=true;
+  try{const d=await unseal($('#pin').value);fails=0;$('#pin').value='';err.textContent='';openData(d,false)}
+  catch(x){fails++;if(fails>=5){waitUntil=Date.now()+30000*(fails-4)}err.textContent='كلمة السر غلط.';$('#pin').value=''}
+  $('#unlockBtn').disabled=false;
+});
+$('#forgot').addEventListener('click',()=>openSheet(`<div class="shh"><h2>حذف البيانات</h2><button class="x" data-close aria-label="إغلاق">×</button></div><div class="pad"><p>ما في طريقة لفتح البيانات بدون كلمة السر، لأنها مشفّرة. الحل إنك تحذفها من هالجهاز وتستورد ملف الإكسل من جديد بكلمة سر جديدة.</p><p>للتأكيد اكتب كلمة <b>حذف</b>:</p><input class="in" id="wipeTxt" style="width:100%"><button class="btn d" data-wipe style="margin-top:10px;width:100%">حذف البيانات من هالجهاز</button></div>`));
+$('#lockNow').addEventListener('click',lockApp);
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+$('#sheetPick').addEventListener('change',e=>setSheet(+e.target.value));
+let deb;$('#q').addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(search,150)});
+$('#fld').addEventListener('change',search);
+$('#filters').addEventListener('change',search);
+$('#mfilt').addEventListener('change',missing);
+$('#more').addEventListener('click',more);
+$('#reset').addEventListener('click',()=>{$('#q').value='';$('#fld').value='-1';$$('[data-f]').forEach(s=>s.value='');missCol=-1;search()});
+$('#exportBtn').addEventListener('click',()=>exportCSV(res,'نتائج-البحث.csv'));
+$('#copymiss').addEventListener('click',()=>copy(missList.map(([k,i])=>{const s=SH[k],r=s.rows[i];return `${fullName(s,r)}${SH.length>1?' ['+s.name+']':''}${subLine(s,r)?' ('+subLine(s,r)+')':''}\n  الناقص: ${s.cols.filter((c,ci)=>isMiss(r[ci])).join('، ')}`}).join('\n\n'),`تم نسخ قائمة ${num(missList.length)} سجل`));
+$('#saveDisp').addEventListener('click',async()=>{
+  if(!S)return;
+  DISP.forEach(([k,n])=>{const v=$$(`[data-dk="${k}"]`).map(s=>+s.value).filter(x=>x>=0);S.cfg[k]=n===1?(v[0]??-1):[...new Set(v)]});
+  if(!S.cfg.title.length)S.cfg.title=[0];
+  await persist();buildFilters();search();stats();missing();toast('تم حفظ طريقة العرض');
+});
+$('#lockMin').addEventListener('change',async e=>{D.lockMin=+e.target.value;await persist();toast('تم الحفظ')});
+$('#chpw').addEventListener('click',async()=>{
+  const m=$('#pwmsg'),o=$('#op').value,a=$('#np1').value,b=$('#np2').value;
+  if(a.length<6){m.textContent='الجديدة لازم تكون ٦ أحرف أو أرقام على الأقل.';return}
+  if(a!==b){m.textContent='الجديدة مو متطابقة.';return}
+  m.textContent='عم يتحقق...';
+  try{await unseal(o)}catch(e){m.textContent='كلمة السر الحالية غلط.';return}
+  await setPassword(a);await persist();['#op','#np1','#np2'].forEach(s=>$(s).value='');m.textContent='';toast('تم تغيير كلمة السر');
+});
+$('#file2').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;const p=await pickFile(f,$('#updmsg'),D&&D.skip);e.target.value='';if(!p)return;
+  upd=p;if(p.tabs.length>1)updView();else applyUpd();
+});
+$('#wipe').addEventListener('click',()=>$('#forgot').click());
+document.addEventListener('click',async e=>{
+  const t=e.target;let el;
+  if(t.closest('[data-unmiss]')){missCol=-1;search();return}
+  if(t.closest('[data-updok]')){if(upd)applyUpd();return}
+  if(el=t.closest('[data-sheet]')){setSheet(+el.dataset.sheet);return}
+  if(el=t.closest('[data-p]')){person(...ref(el.dataset.p));return}
+  if(t.closest('[data-close]')||t.id==='sheet'){closeSheet();return}
+  if(el=t.closest('[data-cp]')){copy(personText(...ref(el.dataset.cp)),'تم نسخ معلومات العنصر');return}
+  if(el=t.closest('[data-copy]')){copy(el.dataset.copy,'تم النسخ');return}
+  if(el=t.closest('[data-go]')){$('#reset').click();const s=$(`[data-f="${el.dataset.go}"]`);if(s){s.value=el.dataset.val;search()}show('search');return}
+  if(el=t.closest('[data-mc]')){$('#reset').click();missCol=+el.dataset.mc;const fv=$('#mfilt').value,s=$(`[data-f="${S.cfg.filters[0]}"]`);if(fv&&s)s.value=fv;search();show('search');return}
+  if(t.closest('[data-wipe]')){
+    if(norm($('#wipeTxt').value)!=='حذف'){$('#wipeTxt').focus();return}
+    await DB.del('vault');D=null;DEMO=false;K.key=null;closeSheet();$('#setup').hidden=true;$('#pick').hidden=false;screen('welcome');toast('تم حذف البيانات من هالجهاز');
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+/* ================= البداية ================= */
+(async()=>{
+  if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  let has=null;try{has=await DB.get('vault')}catch(e){}
+  if(!window.crypto?.subtle){screen('welcome');$('#ferr').textContent='لازم تفتح التطبيق من رابط https.';return}
+  screen(has?'lock':'welcome');
+})();
+}
+</script>
+</body>
+</html>
